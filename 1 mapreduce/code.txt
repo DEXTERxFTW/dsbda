@@ -1,0 +1,100 @@
+Absolutely. Let's tackle them cheat by cheat[cite: 1]. 
+
+Here are the solutions for **Cheat No 1 DSBDA Practical**[cite: 1]:
+
+### Option 1: MapReduce Application (Java)[cite: 1]
+**Task:** Calculate login duration of users and identify the maximum[cite: 1]. 
+*Assuming an input log file format: `UserID, LoginTime, LogoutTime` (times in Unix epoch seconds).*
+
+**Mapper, Reducer, and Driver Class:**
+```java
+import java.io.IOException;
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.*;
+import org.apache.hadoop.mapreduce.*;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
+public class UserLoginDuration {
+
+    // MAPPER
+    public static class LoginMapper extends Mapper<LongWritable, Text, Text, LongWritable> {
+        public void map(LongWritable key, Text value, Context context) throws IOException, InterruptedException {
+            String[] parts = value.toString().split(",");
+            if (parts.length == 3) {
+                String userId = parts[0];
+                long loginTime = Long.parseLong(parts[1]);
+                long logoutTime = Long.parseLong(parts[2]);
+                long duration = logoutTime - loginTime;
+                context.write(new Text(userId), new LongWritable(duration));
+            }
+        }
+    }
+
+    // REDUCER
+    public static class LoginReducer extends Reducer<Text, LongWritable, Text, LongWritable> {
+        private String maxUser = "";
+        private long maxDuration = 0;
+
+        public void reduce(Text key, Iterable<LongWritable> values, Context context) throws IOException, InterruptedException {
+            long totalDuration = 0;
+            for (LongWritable val : values) {
+                totalDuration += val.get();
+            }
+            context.write(key, new LongWritable(totalDuration));
+            
+            // Track user with max duration
+            if (totalDuration > maxDuration) {
+                maxDuration = totalDuration;
+                maxUser = key.toString();
+            }
+        }
+
+        // Cleanup runs once at the end of the reducer task to output the max user
+        @Override
+        protected void cleanup(Context context) throws IOException, InterruptedException {
+            context.write(new Text("MAX_USER: " + maxUser), new LongWritable(maxDuration));
+        }
+    }
+
+    // DRIVER
+    public static void main(String[] args) throws Exception {
+        Configuration conf = new Configuration();
+        Job job = Job.getInstance(conf, "User Login Duration");
+        job.setJarByClass(UserLoginDuration.class);
+        job.setMapperClass(LoginMapper.class);
+        job.setReducerClass(LoginReducer.class);
+        job.setOutputKeyClass(Text.class);
+        job.setOutputValueClass(LongWritable.class);
+        FileInputFormat.addInputPath(job, new Path(args[0]));
+        FileOutputFormat.setOutputPath(job, new Path(args[1]));
+        System.exit(job.waitForCompletion(true) ? 0 : 1);
+    }
+}
+```
+
+---
+
+### Option 2: Tableau on `adult_dataset.csv`[cite: 1]
+Since Tableau is a GUI tool, here are the step-by-step instructions to create the requested visualizations[cite: 1]:
+
+1.  **1D (Linear) Data Visualization:** 
+    *   *Action:* Drag `Age` to Rows. 
+    *   *Result:* Creates a standard list or bar chart representing a single dimension.
+2.  **2D (Planar) Data Visualization:** 
+    *   *Action:* Drag `Age` to Columns and `Hours-per-week` to Rows. 
+    *   *Result:* Creates a Scatter Plot (uncheck "Aggregate Measures" in the Analysis menu to see all data points).
+3.  **3D (Volumetric) Data Visualization:** 
+    *   *Action:* Tableau doesn't do true 3D natively, but you can simulate it. Drag `Age` to Columns, `Hours-per-week` to Rows, and drag `Income` to the **Color** or **Size** mark.
+4.  **Temporal Data Visualization:** 
+    *   *Action:* *(Note: The adult dataset lacks a time column, but if it had a year/date column)* Drag `Date` to Columns and a measure like `Capital-gain` to Rows.
+    *   *Result:* Creates a Line graph showing trends over time.
+5.  **Multidimensional Data Visualization:** 
+    *   *Action:* Drag `Education` to Columns, `Age` to Rows. Drag `Income` to Color and `Sex` to Shape.
+6.  **Tree/Hierarchical Data Visualization:** 
+    *   *Action:* Create a Hierarchy (e.g., `Workclass` -> `Occupation`). Drag this hierarchy to Rows and `Age` to the Text/Label mark. Select "Tree Map" from the "Show Me" panel.
+7.  **Network Data Visualization:** 
+    *   *Action:* Tableau isn't natively built for node-link network graphs. To simulate, you would need specific X/Y coordinate data for nodes and a path identifier, then use a Line mark type connected by Path.
+
+Are you ready to move on to **Cheat No 2** (HiveQL or Facebook Metrics Python)?

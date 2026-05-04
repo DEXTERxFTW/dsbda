@@ -1,0 +1,51 @@
+Here is the step-by-step guide to setting up and running the scripts for **Cheat No 6**[cite: 1].
+
+### 1. Setting Up Your Environment
+
+You will need the data visualization libraries from the previous steps, plus the web scraping libraries.
+
+**Step 1: Install all required libraries**
+Open your terminal and run:
+```bash
+pip install pandas matplotlib seaborn requests beautifulsoup4
+```
+
+**Step 2: Prepare your folder**
+1. Create a new folder named `Cheat6_Forest_Scraper`.
+2. Move your `forestfires.csv` file into this folder[cite: 1].
+
+---
+
+### 2. Running Option 1: Forest Fire Visualizations[cite: 1]
+
+**Step 1: Create the script**
+Inside your new folder, create a Python file named `forest_viz.py` and paste the Option 1 code into it.
+
+**Step 2: Run it**
+In your terminal, navigate to the folder and type:
+```bash
+python forest_viz.py
+```
+**What to expect:** 
+* A window will pop up with the first chart (Monthly Variation line graph).
+* Just like before, **you must close the current graph window** to allow the script to generate the next one.
+* Close each window one by one to cycle through all 6 visualizations.
+
+---
+
+### 3. Running Option 2: E-commerce Review Scraper[cite: 1]
+
+**Step 1: Create the script**
+In the same folder, create a file named `ecommerce_scraper.py` and paste the Option 2 code.
+
+**Step 2: Run it**
+In your terminal, type:
+```bash
+python ecommerce_scraper.py
+```
+**What to expect:** 
+* The script will print "Connecting to..." in your terminal.
+* Once it finishes processing, it will print a preview of the scraped data (Customer Name, Ratings, Tags, etc.) in the console.
+* It will also automatically generate a new file named `real_time_reviews.csv` in your folder containing the structured data. 
+
+Are you ready to move on to **Cheat 7** (Tableau on total bill dataset / Python Heart Disease)?
